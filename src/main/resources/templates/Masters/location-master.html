@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<div th:fragment="content">
+
+	<!-- ================= BREADCRUMB ================= -->
+	<nav style="--bs-breadcrumb-divider: '>';" class="my-3">
+		<ol class="breadcrumb">
+			<li class="breadcrumb-item"><a th:href="@{/dashboard}">Home</a></li>
+			<li class="breadcrumb-item"><a th:href="@{/dashboard/masters}">Masters</a></li>
+			<li class="breadcrumb-item active">Locations</li>
+		</ol>
+	</nav>
+
+	<hr>
+
+	<!-- ================= TOAST ================= -->
+	<div class="toast-container position-fixed top-0 end-0 p-3" style="z-index:1100">
+		<div id="successToast" class="toast text-bg-success border-0" role="alert" aria-live="assertive"
+			aria-atomic="true">
+
+			<div class="d-flex">
+				<div class="toast-body">
+					<i class="bi bi-check-circle me-2"></i>
+					<span th:text="${successMessage}"></span>
+				</div>
+
+				<button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast">
+				</button>
+			</div>
+		</div>
+	</div>
+
+	<!-- ================= ERROR TOAST ================= -->
+		<div class="toast-container position-fixed top-0 end-0 p-3" style="z-index:1100">
+			<div id="errorToast" class="toast text-bg-danger border-0" role="alert">
+				<div class="d-flex">
+					<div class="toast-body">
+						<i class="bi bi-exclamation-triangle me-2"></i>
+						<span th:text="${errorMessage}"></span>
+					</div>
+					<button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+				</div>
+			</div>
+		</div>
+
+	<!-- ================= FORM CARD ================= -->
+	<div class="card shadow-sm mb-4">
+
+		<div class="card-header fw-semibold text-center" th:text="${editMode} ? 'Edit Location' : 'Add Location'">
+		</div>
+
+		<div class="card-body">
+			<form th:action="@{/dashboard/masters/locations/save}" th:object="${mastLocationDto}" method="post">
+
+				<input type="hidden" th:field="*{id}" />
+
+				<div class="row">
+
+					<!-- LOCATION NAME -->
+					<div class="col-md-6 mb-3">
+						<label class="form-label">Location Name <font color='#FF0000'>*</font></label>
+
+						<input class="form-control" th:field="*{name}"
+							th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'">
+
+						<div class="invalid-feedback d-block" style="min-height:22px">
+							<span th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span>
+						</div>
+					</div>
+
+					<!-- FLOOR -->
+					<div class="col-md-6 mb-3">
+						<label class="form-label">Floor <font color='#FF0000'>*</font></label>
+
+						<select class="form-select" th:field="*{floorId}"
+							th:classappend="${#fields.hasErrors('floorId')} ? 'is-invalid'">
+							<option value="">-- Select Floor --</option>
+							<option th:each="f : ${floorList}" th:value="${f.id}" th:text="${f.name}">
+							</option>
+						</select>
+
+						<div class="invalid-feedback d-block" style="min-height:22px">
+							<span th:if="${#fields.hasErrors('floorId')}" th:errors="*{floorId}"></span>
+						</div>
+					</div>
+
+					<!-- STATUS -->
+					<div class="col-md-6 mb-3">
+						<label class="form-label">Status <font color='#FF0000'>*</font></label>
+
+						<select class="form-select" th:field="*{status}"
+							th:classappend="${#fields.hasErrors('status')} ? 'is-invalid'">
+							<option value="">-- Select --</option>
+							<option th:each="s : ${T(com.rams.enums.Status).values()}" th:value="${s}" th:text="${s}">
+							</option>
+						</select>
+						<div th:if="${resourceCount > 0}" class="alert alert-warning py-2 small mb-2">
+							<i class="bi bi-exclamation-triangle me-1"></i>
+							Changing status to <b>INACTIVE</b> will deactivate
+							<b th:text="${resourceCount}"></b> room under this location.
+						</div>
+						<div class="invalid-feedback d-block" style="min-height:22px">
+							<span th:if="${#fields.hasErrors('status')}" th:errors="*{status}"></span>
+						</div>
+
+					</div>
+
+					<!-- DESCRIPTION -->
+					<div class="col-md-6 mb-3">
+						<label class="form-label">Description</label>
+
+						<textarea class="form-control" th:field="*{description}" rows="1"></textarea>
+
+						<div style="min-height:22px"></div>
+					</div>
+				</div>
+
+				<div class="text-end">
+					<a th:href="@{/dashboard/masters/locations}" class="btn btn-outline-secondary btn-sm">
+						Reset
+					</a>
+					<button class="btn btn-primary btn-sm" th:text="${editMode} ? 'Update' : 'Save'">
+					</button>
+				</div>
+
+			</form>
+		</div>
+	</div>
+
+	<!-- ================= TABLE CARD ================= -->
+	<div class="card shadow-sm">
+
+		<div class="table-responsive">
+			<table class="table table-striped table-hover mb-0">
+				<thead class="table-light">
+					<tr>
+						<th>S.No.</th>
+						<th>Location Name</th>
+						<th>Floor Name</th>
+						<th>Status</th>
+						<th style="width:160px;">Actions</th>
+					</tr>
+				</thead>
+
+				<tbody>
+					<tr th:each="loc, stat : ${locationPage.content}">
+						<td th:text="${stat.index + 1 + (locationPage.number * locationPage.size)}"></td>
+						<td th:text="${loc.name}"></td>
+						<td th:text="${loc.mastFloor.name}"></td>
+						<td>
+							<span class="badge" th:classappend="${loc.status.name() == 'ACTIVE'}
+                                      ? 'bg-success' : 'bg-secondary'" th:text="${loc.status}">
+							</span>
+						</td>
+						<td>
+							<a th:href="@{/dashboard/masters/locations(editId=${loc.id})}"
+								class="btn btn-sm btn-info text-white">
+								Edit
+							</a>
+							<a th:href="@{/dashboard/masters/locations/delete(id=${loc.id})}"
+								class="btn btn-sm btn-danger" onclick="return confirm('Delete this location?')">
+								Delete
+							</a>
+						</td>
+					</tr>
+
+					<tr th:if="${locationPage.content.empty}">
+						<td colspan="7" class="text-center text-muted">
+							No locations found
+						</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+
+		<!-- ================= PAGINATION ================= -->
+		<div class="card-footer d-flex justify-content-between align-items-center">
+
+			<small th:text="'Showing '
+                + (${locationPage.number} * ${locationPage.size} + 1)
+                + ' - '
+                + (${locationPage.number} * ${locationPage.size}
+                + ${locationPage.numberOfElements})
+                + ' of ' + ${locationPage.totalElements}">
+			</small>
+
+			<ul class="pagination mb-0">
+
+				<li class="page-item" th:classappend="${locationPage.first} ? 'disabled'">
+					<a class="page-link"
+						th:href="@{/dashboard/masters/locations(page=${locationPage.number - 1}, size=${locationPage.size})}">
+						‹
+					</a>
+				</li>
+
+				<li class="page-item" th:each="p : ${#numbers.sequence(0, locationPage.totalPages - 1)}"
+					th:classappend="${p == locationPage.number} ? 'active'">
+					<a class="page-link" th:href="@{/dashboard/masters/locations(page=${p}, size=${locationPage.size})}"
+						th:text="${p + 1}">
+					</a>
+				</li>
+
+				<li class="page-item" th:classappend="${locationPage.last} ? 'disabled'">
+					<a class="page-link"
+						th:href="@{/dashboard/masters/locations(page=${locationPage.number + 1}, size=${locationPage.size})}">
+						›
+					</a>
+				</li>
+
+			</ul>
+		</div>
+	</div>
+
+</div>
+
+<!-- ================= TOAST SCRIPT ================= -->
+<script th:if="${successMessage}">
+	document.addEventListener('DOMContentLoaded', function () {
+		const toastEl = document.getElementById('successToast');
+		if (toastEl) {
+			const toast = new bootstrap.Toast(toastEl, {
+				delay: 2000,
+				autohide: true
+			});
+			toast.show();
+		}
+	});
+</script>
+<script th:if="${errorMessage}">
+	document.addEventListener('DOMContentLoaded', () => {
+		new bootstrap.Toast(
+			document.getElementById('errorToast'),
+			{delay: 3000, autohide: true}
+		).show();
+	});
+</script>
+
+</html>

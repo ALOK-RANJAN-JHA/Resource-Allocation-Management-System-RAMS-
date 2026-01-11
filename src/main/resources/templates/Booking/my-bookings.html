@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<body>
+	<div th:fragment="content">
+
+		<!-- ================= BREADCRUMB ================= -->
+		<nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb" class="my-3">
+			<ol class="breadcrumb">
+				<li class="breadcrumb-item">
+					<a th:href="@{/dashboard}">Home</a>
+				</li>
+				<li class="breadcrumb-item active">
+					My Bookings
+				</li>
+			</ol>
+		</nav>
+		<hr>
+
+		<!-- ================= MESSAGES ================= -->
+		<!-- SUCCESS TOAST -->
+		<div class="toast-container position-fixed top-0 end-0 p-3" style="z-index:1100">
+			<div id="successToast" class="toast text-bg-success border-0" role="alert" aria-live="assertive"
+				aria-atomic="true">
+
+				<div class="d-flex">
+					<div class="toast-body">
+						<i class="bi bi-check-circle me-2"></i>
+						<span th:text="${success}"></span>
+					</div>
+
+					<button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast">
+					</button>
+				</div>
+			</div>
+		</div>
+
+		<!-- ERROR TOAST -->
+		<div class="toast-container position-fixed top-0 end-0 p-3" style="z-index:1100">
+			<div id="errorToast" class="toast text-bg-danger border-0" role="alert">
+
+				<div class="d-flex">
+					<div class="toast-body">
+						<i class="bi bi-exclamation-triangle me-2"></i>
+						<span th:text="${error}"></span>
+					</div>
+
+					<button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast">
+					</button>
+				</div>
+			</div>
+		</div>
+
+		<!-- ================= TABLE ================= -->
+		<div class="card shadow-sm border-0">
+			<div class="table-responsive">
+				<table class="table booking-table align-middle mb-0">
+					<thead>
+						<tr>
+							<th>S.No.</th>
+							<th>Resource</th>
+							<th>Date & Time</th>
+							<th>Purpose</th>
+							<th>Status</th>
+							<th>Cancelled By / On</th>
+							<th class="text-center">Action</th>
+						</tr>
+					</thead>
+
+					<tbody>
+						<tr th:each="b, stat : ${bookings}">
+							<td class="text-muted fw-semibold" th:text="${stat.count}"></td>
+
+							<!-- Resource -->
+							<td>
+								<div class="fw-semibold" th:text="${b.resource.resourceType.name}"></div>
+								<div class="text-muted small">
+									<span th:text="${b.resource.mastLocation.name}"></span>,
+									<span th:text="${b.resource.mastLocation.mastFloor.name}"></span>
+								</div>
+							</td>
+
+							<!-- Date Time -->
+							<td>
+								<div class="fw-semibold" th:text="${#temporals.format(b.startTime,'dd MMM yyyy')}">
+								</div>
+								<div class="text-muted small">
+									<span th:text="${#temporals.format(b.startTime,'HH:mm')}"></span>
+									–
+									<span th:text="${#temporals.format(b.endTime,'HH:mm')}"></span>
+								</div>
+							</td>
+
+							<!-- Purpose -->
+							<td th:text="${b.purpose}" class="text-truncate" style="max-width:120px"></td>
+
+							<!-- Status -->
+							<td>
+								<span class="badge rounded-pill px-3" th:classappend="
+				                ${b.status.name() == 'CONFIRMED'} ? 'bg-success' :
+				                (${b.status.name() == 'REQUESTED'} ? 'bg-warning text-dark' : 'bg-danger')" th:text="${b.status}">
+								</span>
+							</td>
+
+							<!-- Cancel Info -->
+							<td>
+								<div th:if="${b.cancelledBy != null}">
+									<div class="fw-semibold" th:text="${b.cancelledBy.fullName}"></div>
+									<div class="text-muted small"
+										th:text="${#temporals.format(b.cancelledAt,'dd MMM yyyy HH:mm')}"></div>
+								</div>
+								<span th:if="${b.cancelledBy == null}" class="text-muted">—</span>
+							</td>
+
+							<!-- Action -->
+							<td class="text-center">
+								<form th:if="${b.status.name() == 'CONFIRMED'}"
+									th:action="@{/dashboard/my-bookings/{id}/cancel(id=${b.id})}" method="post">
+									<button class="btn btn-sm btn-outline-danger px-3"
+										onclick="return confirm('Cancel this booking?')">
+										Cancel
+									</button>
+								</form>
+								<span th:if="${b.status.name() != 'CONFIRMED'}" class="text-muted">—</span>
+							</td>
+						</tr>
+
+
+						<tr th:if="${#lists.isEmpty(bookings)}">
+							<td colspan="11" class="text-center text-muted">
+								You have no bookings yet
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+
+		</div>
+
+	</div>
+</body>
+<script th:if="${success}">
+	document.addEventListener('DOMContentLoaded', function () {
+		const toastEl = document.getElementById('successToast');
+		if (toastEl) {
+			new bootstrap.Toast(toastEl, {
+				delay: 2000,
+				autohide: true
+			}).show();
+		}
+	});
+</script>
+
+<script th:if="${error}">
+	document.addEventListener('DOMContentLoaded', function () {
+		const toastEl = document.getElementById('errorToast');
+		if (toastEl) {
+			new bootstrap.Toast(toastEl, {
+				delay: 3000,
+				autohide: true
+			}).show();
+		}
+	});
+</script>
+
+<style>
+	.booking-table {
+		border-collapse: separate;
+		border-spacing: 0;
+	}
+
+	.booking-table th {
+		font-size: 0.8rem;
+		text-transform: uppercase;
+		letter-spacing: .05em;
+		color: #6c757d;
+		border-bottom: 2px solid #dee2e6;
+	}
+
+	.booking-table td,
+	.booking-table th {
+		padding: 14px 16px;
+		vertical-align: middle;
+		border-right: 1px solid #f0f0f0;
+	}
+
+	.booking-table td:last-child,
+	.booking-table th:last-child {
+		border-right: none;
+	}
+
+	.booking-table tbody tr {
+		transition: background-color 0.2s ease;
+	}
+
+	.booking-table tbody tr:hover {
+		background-color: #f9fafb;
+	}
+</style>
+
+</html>

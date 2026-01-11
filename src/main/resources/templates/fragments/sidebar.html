@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<body>
+	<div th:fragment="sidebar (active)">
+		<div id="sidebar-wrapper" class="bg-light">
+			<div class="d-flex flex-column h-100">
+
+				<div class="px-3 py-3 d-flex align-items-center border-bottom">
+					<div class="badge bg-dark text-white rounded-circle me-3">R</div>
+					<h5 class="mb-0">RAMS</h5>
+				</div>
+
+				<nav class="nav flex-column px-2 py-3 gap-1">
+
+
+
+					<a th:href="@{/dashboard/resources}"
+						th:classappend="${active == 'resources'} ? ' active nav-link btn btn-primary text-white' : ' nav-link text-dark rounded'"
+						class="nav-link text-dark rounded">
+						<i class="bi bi-folder-fill me-2"></i> Resources
+					</a>
+
+					<a th:href="@{/dashboard/my-bookings}"
+						th:classappend="${active == 'myBookings'} ? ' active nav-link btn btn-primary text-white' : ' nav-link text-dark rounded'"
+						class="nav-link text-dark rounded">
+						<i class="bi bi-calendar-check me-2"></i> MyBooking
+					</a>
+
+
+					<a th:href="@{/dashboard/pending-request}" sec:authorize="hasRole('ADMIN')"
+						th:classappend="${active == 'pendingRequests'} ? ' active nav-link btn btn-primary text-white' : ' nav-link text-dark rounded'">
+						<i class="bi bi-clock-history me-2"></i> Pending Request
+					</a>
+
+					<a th:href="@{/dashboard/upcoming-bookings}" sec:authorize="hasRole('ADMIN')"
+						th:classappend="${active == 'upcomingBookings'} ? ' active nav-link btn btn-primary text-white' : ' nav-link text-dark rounded'">
+						<i class="bi bi-lock-fill me-2"></i> Upcoming Bookings
+					</a>
+					<a th:href="@{/dashboard/user-list}" sec:authorize="hasRole('ADMIN')"
+						th:classappend="${active == 'userlist'} ? ' active nav-link btn btn-primary text-white' : ' nav-link text-dark rounded'">
+						<i class="bi bi-people-fill me-2"></i> User List
+					</a>
+
+					<a th:href="@{/dashboard/masters}" sec:authorize="hasRole('ADMIN')"
+						th:classappend="${active == 'masters'} ? ' active nav-link btn btn-primary text-white' : ' nav-link text-dark rounded'">
+						<i class="bi bi-list-ul me-2"></i> Masters
+					</a>
+
+
+				</nav>
+
+				<div class="mt-auto px-3 py-3 border-top bg-light">
+					<div class="d-flex align-items-center justify-content-between">
+
+						<!-- User Info -->
+						<div class="d-flex align-items-center">
+
+							<!-- Avatar -->
+							<img src="/icons/avatar.png" alt="avatar" class="rounded-circle border"
+								style="width:28px;height:28px;object-fit:cover;" />
+
+							<!-- Username with short display + full name on hover -->
+							<div class="ms-2">
+								<span class="fw-semibold text-dark" th:text="${username}" th:title="${username}"
+									style="font-size: 0.9rem; cursor: default;">
+									ALOK
+								</span>
+							</div>
+						</div>
+
+						<!-- Logout Icon Button -->
+						<a id="logoutBtn" th:href="@{/perform_logout}" class="btn btn-sm btn-light border-0"
+							style="padding:4px 6px;" title="Logout">
+							<i class="bi bi-box-arrow-right fs-5 text-danger"></i>
+						</a>
+
+					</div>
+				</div>
+
+
+
+			</div>
+		</div>
+	</div>
+</body>
+
+</html>

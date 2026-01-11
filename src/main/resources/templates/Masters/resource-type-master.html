@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<div th:fragment="content">
+
+	<!-- BREADCRUMB -->
+	<nav style="--bs-breadcrumb-divider: '>';" class="my-3">
+		<ol class="breadcrumb">
+			<li class="breadcrumb-item"><a th:href="@{/dashboard}">Home</a></li>
+			<li class="breadcrumb-item"><a th:href="@{/dashboard/masters}">Masters</a></li>
+			<li class="breadcrumb-item active">Resource Types</li>
+		</ol>
+	</nav>
+
+	<hr>
+
+	<!-- SUCCESS TOAST -->
+	<div class="toast-container position-fixed top-0 end-0 p-3" style="z-index:1100">
+		<div id="successToast" class="toast text-bg-success border-0" role="alert" aria-live="assertive"
+			aria-atomic="true">
+
+			<div class="d-flex">
+				<div class="toast-body">
+					<i class="bi bi-check-circle me-2"></i>
+					<span th:text="${successMessage}"></span>
+				</div>
+
+				<button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast">
+				</button>
+			</div>
+		</div>
+	</div>
+
+	<!-- ERROR TOAST -->
+	<div class="toast-container position-fixed top-0 end-0 p-3" style="z-index:1100">
+		<div id="errorToast" class="toast text-bg-danger border-0" role="alert">
+
+			<div class="d-flex">
+				<div class="toast-body">
+					<i class="bi bi-exclamation-triangle me-2"></i>
+					<span th:text="${errorMessage}"></span>
+				</div>
+
+				<button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast">
+				</button>
+			</div>
+		</div>
+	</div>
+
+	<!-- FORM CARD -->
+	<div class="card shadow-sm mb-4">
+		<div class="card-header fw-semibold text-center"
+			th:text="${editMode} ? 'Edit Resource Type' : 'Add Resource Type'">
+		</div>
+
+		<div class="card-body">
+			<form th:action="@{/dashboard/masters/resource-types/save}" th:object="${mastResourceTypeDto}"
+				method="post">
+
+				<input type="hidden" th:field="*{id}" />
+
+				<div class="row">
+					<!-- NAME -->
+					<div class="col-md-6 mb-3">
+						<label class="form-label">Resource Type Name <font color='#FF0000'>*</font></label>
+
+						<input class="form-control" th:field="*{name}"
+							th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'">
+
+						<div class="invalid-feedback d-block" style="min-height:22px">
+							<span th:if="${#fields.hasErrors('name')}" th:errors="*{name}">
+							</span>
+						</div>
+					</div>
+
+					<!-- STATUS -->
+					<div class="col-md-6 mb-3">
+						<label class="form-label">Status <font color='#FF0000'>*</font></label>
+
+						<select class="form-select" th:field="*{status}"
+							th:classappend="${#fields.hasErrors('status')} ? 'is-invalid'">
+							<option value="">-- Select --</option>
+							<option th:each="s : ${T(com.rams.enums.Status).values()}" th:value="${s}" th:text="${s}">
+							</option>
+						</select>
+						<div th:if="${resourceCount > 0}" class="alert alert-warning py-2 small mb-2">
+							<i class="bi bi-exclamation-triangle me-1"></i>
+							Changing status to <b>INACTIVE</b> will deactivate
+							<b th:text="${resourceCount}"></b> room(s) of this resource type.
+						</div>
+						<div class="invalid-feedback d-block" style="min-height:22px">
+							<span th:if="${#fields.hasErrors('status')}" th:errors="*{status}">
+							</span>
+						</div>
+
+					</div>
+
+					<!-- DESCRIPTION -->
+					<div class="col-md-12 mb-3">
+						<label class="form-label">Description</label>
+
+						<textarea class="form-control" th:field="*{description}" rows="1"></textarea>
+					</div>
+				</div>
+
+				<div class="text-end">
+					<a th:href="@{/dashboard/masters/resource-types}" class="btn btn-outline-secondary btn-sm">
+						Reset
+					</a>
+					<button class="btn btn-primary btn-sm" th:text="${editMode} ? 'Update' : 'Save'">
+					</button>
+				</div>
+			</form>
+		</div>
+	</div>
+
+	<!-- TABLE CARD -->
+	<div class="card shadow-sm">
+		<div class="table-responsive">
+			<table class="table table-striped table-hover mb-0">
+				<thead class="table-light">
+					<tr>
+						<th>S.No.</th>
+						<th>Resource Type Name</th>
+						<th>Description</th>
+						<th>Status</th>
+						<th style="width:160px;">Actions</th>
+					</tr>
+				</thead>
+
+				<tbody>
+					<tr th:each="type, stat : ${typePage.content}">
+						<td th:text="${stat.index + 1 + (typePage.number * typePage.size)}"></td>
+						<td th:text="${type.name}"></td>
+						<td th:text="${type.description ?: '-'}"></td>
+						<td>
+							<span class="badge" th:classappend="${type.status.name() == 'ACTIVE'}
+                                      ? 'bg-success' : 'bg-secondary'" th:text="${type.status}">
+							</span>
+						</td>
+						<td>
+							<a th:href="@{/dashboard/masters/resource-types(editId=${type.id})}"
+								class="btn btn-sm btn-info text-white">
+								Edit
+							</a>
+							<a th:href="@{/dashboard/masters/resource-types/delete(id=${type.id})}"
+								class="btn btn-sm btn-danger" onclick="return confirm('Delete this resource type?')">
+								Delete
+							</a>
+						</td>
+					</tr>
+
+					<tr th:if="${typePage.content.empty}">
+						<td colspan="5" class="text-center text-muted">
+							No resource types found
+						</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+
+		<!-- PAGINATION -->
+		<div class="card-footer d-flex justify-content-between align-items-center">
+
+			<small th:text="'Showing '
+                + (${typePage.number} * ${typePage.size} + 1)
+                + ' - '
+                + (${typePage.number} * ${typePage.size}
+                + ${typePage.numberOfElements})
+                + ' of ' + ${typePage.totalElements}">
+			</small>
+
+			<ul class="pagination mb-0">
+
+				<li class="page-item" th:classappend="${typePage.first} ? 'disabled'">
+					<a class="page-link"
+						th:href="@{/dashboard/masters/resource-types(page=${typePage.number - 1}, size=${typePage.size})}">
+						‹
+					</a>
+				</li>
+
+				<li class="page-item" th:each="p : ${#numbers.sequence(0, typePage.totalPages - 1)}"
+					th:classappend="${p == typePage.number} ? 'active'">
+					<a class="page-link"
+						th:href="@{/dashboard/masters/resource-types(page=${p}, size=${typePage.size})}"
+						th:text="${p + 1}">
+					</a>
+				</li>
+
+				<li class="page-item" th:classappend="${typePage.last} ? 'disabled'">
+					<a class="page-link"
+						th:href="@{/dashboard/masters/resource-types(page=${typePage.number + 1}, size=${typePage.size})}">
+						›
+					</a>
+				</li>
+
+			</ul>
+		</div>
+	</div>
+
+</div>
+
+<!-- TOAST SCRIPTS -->
+<script th:if="${successMessage}">
+	document.addEventListener('DOMContentLoaded', function () {
+		const toastEl = document.getElementById('successToast');
+		if (toastEl) {
+			new bootstrap.Toast(toastEl, {
+				delay: 2000,
+				autohide: true
+			}).show();
+		}
+	});
+</script>
+
+<script th:if="${errorMessage}">
+	document.addEventListener('DOMContentLoaded', function () {
+		const toastEl = document.getElementById('errorToast');
+		if (toastEl) {
+			new bootstrap.Toast(toastEl, {
+				delay: 3000,
+				autohide: true
+			}).show();
+		}
+	});
+</script>
+
+</html>

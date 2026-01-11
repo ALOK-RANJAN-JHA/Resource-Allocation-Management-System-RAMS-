@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<body>
+
+	<div th:fragment="content">
+
+		<!-- ================= BREADCRUMB ================= -->
+		<nav style="--bs-breadcrumb-divider: '>';" class="my-3">
+			<ol class="breadcrumb">
+				<li class="breadcrumb-item"><a th:href="@{/dashboard}">Home</a></li>
+				<li class="breadcrumb-item"><a th:href="@{/dashboard/resources}">Resources</a></li>
+				<li class="breadcrumb-item active">Resource Booking</li>
+			</ol>
+		</nav>
+		<hr>
+
+		<!-- ================= RESOURCE DETAILS ================= -->
+		<div class="card shadow-sm ">
+			<div class="card-body">
+				<div class="row g-3">
+					<div class="col-md-3"><strong>Resource Type</strong><br>
+						<span th:text="${resource.resourceType.name}"></span>
+					</div>
+					<div class="col-md-3"><strong>Location</strong><br>
+						<span th:text="${resource.mastLocation.name}"></span>
+					</div>
+					<div class="col-md-3"><strong>Floor</strong><br>
+						<span th:text="${resource.mastLocation.mastFloor.name}"></span>
+					</div>
+					<div class="col-md-3"><strong>Status</strong><br>
+						<span class="badge"
+							th:classappend="${resource.status.name() == 'ACTIVE'} ? 'bg-success' : 'bg-danger'"
+							th:text="${resource.status}">
+						</span>
+					</div>
+				</div>
+			</div>
+		</div>
+
+
+		<!-- SUCCESS TOAST -->
+		<div class="toast-container position-fixed top-0 end-0 p-3" style="z-index:1100">
+			<div id="successToast" class="toast text-bg-success border-0" role="alert" aria-live="assertive"
+				aria-atomic="true">
+
+				<div class="d-flex">
+					<div class="toast-body">
+						<i class="bi bi-check-circle me-2"></i>
+						<span th:text="${success}"></span>
+					</div>
+
+					<button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast">
+					</button>
+				</div>
+			</div>
+		</div>
+
+		<!-- ERROR TOAST -->
+		<div class="toast-container position-fixed top-0 end-0 p-3" style="z-index:1100">
+			<div id="errorToast" class="toast text-bg-danger border-0" role="alert">
+
+				<div class="d-flex">
+					<div class="toast-body">
+						<i class="bi bi-exclamation-triangle me-2"></i>
+						<span th:text="${errorMessage}"></span>
+					</div>
+
+					<button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast">
+					</button>
+				</div>
+			</div>
+		</div>
+		<!-- ================= BOOK FORM ================= -->
+			<div class="card shadow-sm booking-form-card mt-2 mb-2">
+				<div class="card-body">
+
+					<div class="d-flex align-items-center mb-3">
+						<i class="bi bi-calendar-plus me-2 text-primary"></i>
+						<h6 class="mb-0">Book Resource</h6>
+					</div>
+
+					<form th:action="@{/dashboard/resources/{id}/bookings(id=${resource.id})}" method="post"
+						th:object="${createBookingDto}">
+
+						<div class="row g-3">
+
+							<!-- Start -->
+							<div class="col-md-4">
+								<label class="form-label fw-semibold">
+									<i class="bi bi-play-circle me-1"></i> Start Date & Time <font color='#FF0000'>*</font>
+								</label>
+								<input type="datetime-local" class="form-control" th:field="*{startTime}" required>
+
+								<div class="text-danger small" th:if="${#fields.hasErrors('startTime')}"
+									th:errors="*{startTime}">
+								</div>
+							</div>
+
+							<!-- End -->
+							<div class="col-md-4">
+								<label class="form-label fw-semibold">
+									<i class="bi bi-stop-circle me-1"></i> End Date & Time <font color='#FF0000'>*</font>
+								</label>
+								<input type="datetime-local" class="form-control" th:field="*{endTime}" required>
+								<div class="text-danger small" th:if="${#fields.hasErrors('endTime')}"
+									th:errors="*{endTime}">
+								</div>
+							</div>
+
+							<!-- Purpose -->
+							<div class="col-md-4">
+								<label class="form-label fw-semibold">
+									<i class="bi bi-pencil-square me-1"></i> Purpose <font color='#FF0000'>*</font>
+								</label>
+								<input type="text" class="form-control" th:field="*{purpose}"
+									placeholder="e.g. Team meeting" required>
+
+								<div class="text-danger small" th:if="${#fields.hasErrors('purpose')}"
+									th:errors="*{purpose}">
+								</div>
+							</div>
+
+						</div>
+
+						<div class="d-flex justify-content-end gap-2 mt-4">
+							<a th:href="@{/dashboard/resources}" class="btn btn-outline-secondary btn-sm">
+								Back
+							</a>
+
+							<button type="submit" class="btn btn-primary btn-sm px-4">
+								<i class="bi bi-check-circle me-1"></i> Book
+							</button>
+						</div>
+
+					</form>
+				</div>
+			</div>	
+		<!-- ================= CALENDAR ================= -->
+		<div class="card shadow-sm mb-4">
+			<div class="card-body">
+
+				<!-- Header -->
+				<div class="d-flex justify-content-between align-items-center mb-3">
+
+
+					<h5 th:text="${yearMonth.month} + ' ' + ${yearMonth.year}"></h5>
+
+					<!-- ================= COLOR LEGEND ================= -->
+					<div class="d-flex gap-3 align-items-center mb-3 small">
+
+						<div class="d-flex align-items-center gap-2">
+							<span class="legend-box past-booking"></span>
+							<span>Past Booking</span>
+						</div>
+						<div class="d-flex align-items-center gap-2">
+							<span class="legend-box my-booking"></span>
+							<span>Your Future Booking</span>
+						</div>
+						<div class="d-flex align-items-center gap-2">
+							<span class="legend-box future-booking"></span>
+							<span>Others Future Booking</span>
+						</div>
+
+
+					</div>
+
+					<div>
+						<a class="btn btn-sm btn-outline-primary" th:href="@{/dashboard/resources/{id}/bookings(
+                            id=${resource.id},
+                            year=${yearMonth.minusMonths(1).year},
+                            month=${yearMonth.minusMonths(1).monthValue}
+                       )}">← Previous</a>
+
+						<a class="btn btn-sm btn-outline-primary"
+							th:href="@{/dashboard/resources/{id}/bookings(id=${resource.id})}">Today</a>
+
+						<a class="btn btn-sm btn-outline-primary" th:href="@{/dashboard/resources/{id}/bookings(
+                            id=${resource.id},
+                            year=${yearMonth.plusMonths(1).year},
+                            month=${yearMonth.plusMonths(1).monthValue}
+                       )}">Next →</a>
+					</div>
+				</div>
+
+				<!-- Grid -->
+				<div class="calendar-grid">
+
+					<div class="day-header">Sun</div>
+					<div class="day-header">Mon</div>
+					<div class="day-header">Tue</div>
+					<div class="day-header">Wed</div>
+					<div class="day-header">Thu</div>
+					<div class="day-header">Fri</div>
+					<div class="day-header">Sat</div>
+
+					<div th:each="day : ${calendarDays}" class="date-cell"
+						th:classappend="${!day.currentMonth} ? 'other-month'">
+
+						<div class="date-number" th:text="${day.date.dayOfMonth}"></div>
+
+						<!-- BOOKINGS -->
+						<div th:each="b,stat : ${day.bookings}" th:if="${b != null and stat.index < 2}"
+							class="booking-pill" data-bs-toggle="tooltip" data-bs-html="true" th:title="|Purpose : ${b.purpose}<br>
+Booked By : ${b.user.fullName}|" th:classappend="
+   ${b.endTime.isBefore(now)} ? ' past-booking' :
+   (${b.user.id == currentUserId} ? ' my-booking' : '')">
+
+							<div class="booking-time" th:text="${#temporals.format(b.startTime,'HH:mm')}
+                               + ' - ' +
+                               ${#temporals.format(b.endTime,'HH:mm')}"></div>
+
+						</div>
+
+						<!-- + MORE -->
+						<div th:if="${day.bookings.size() > 2}" class="more-link" onclick="toggleMore(this)">
+							+<span th:text="${day.bookings.size() - 2}"></span> more
+						</div>
+
+						<div class="hidden-bookings">
+							<div th:each="b,stat : ${day.bookings}" th:if="${b != null and stat.index >= 2}"
+								class="booking-pill" data-bs-toggle="tooltip" data-bs-html="true" th:title="|Purpose : ${b.purpose}<br>
+Booked By : ${b.user.fullName}|" th:classappend="
+   ${b.endTime.isBefore(now)} ? ' past-booking' :
+   (${b.user.id == currentUserId} ? ' my-booking' : '')">
+
+								<div class="booking-time" th:text="${#temporals.format(b.startTime,'HH:mm')}
+                                   + ' - ' +
+                                   ${#temporals.format(b.endTime,'HH:mm')}"></div>
+
+
+							</div>
+						</div>
+
+					</div>
+				</div>
+			</div>
+		</div>
+
+	
+	</div>
+
+	<!-- ================= JS ================= -->
+	<script>
+		function toggleMore(el) {
+			el.nextElementSibling.style.display =
+				el.nextElementSibling.style.display === 'block' ? 'none' : 'block';
+		}
+
+		document.addEventListener("DOMContentLoaded", function () {
+			document.querySelectorAll('[data-bs-toggle="tooltip"]')
+				.forEach(el => new bootstrap.Tooltip(el));
+		});
+	</script>
+	<script th:if="${success}">
+		document.addEventListener('DOMContentLoaded', function () {
+			const toastEl = document.getElementById('successToast');
+			if (toastEl) {
+				new bootstrap.Toast(toastEl, {
+					delay: 2000,
+					autohide: true
+				}).show();
+			}
+		});
+	</script>
+
+	<script th:if="${errorMessage}">
+		document.addEventListener('DOMContentLoaded', function () {
+			const toastEl = document.getElementById('errorToast');
+			if (toastEl) {
+				new bootstrap.Toast(toastEl, {
+					delay: 3000,
+					autohide: true
+				}).show();
+			}
+		});
+	</script>
+
+	<!-- ================= CSS ================= -->
+	<style>
+		.calendar-grid {
+			display: grid;
+			grid-template-columns: repeat(7, 1fr);
+			gap: 1px;
+		}
+
+		.day-header {
+			text-align: center;
+			font-weight: 600;
+			padding: 8px;
+			background: #f8f9fa;
+		}
+
+		.date-cell {
+			border: 1px solid #dee2e6;
+			min-height: 140px;
+			padding: 6px;
+		}
+
+		.other-month {
+			background: #f5f5f5;
+			color: #999;
+		}
+
+		.booking-pill {
+			background: #0d6efd;
+			color: #fff;
+			border-radius: 8px;
+			padding: 6px;
+			margin-top: 6px;
+			font-size: 11px;
+		}
+
+		.booking-time {
+			font-weight: 600;
+		}
+
+		.booking-user {
+			font-size: 10px;
+			opacity: .85;
+			font-style: italic;
+		}
+
+		.more-link {
+			cursor: pointer;
+			font-size: 11px;
+			margin-top: 4px;
+		}
+
+		.hidden-bookings {
+			display: none;
+		}
+
+		.my-booking {
+			background: #ffc107 !important;
+			color: #000 !important;
+		}
+
+		.past-booking {
+			background: #adb5bd !important;
+			opacity: .65;
+		}
+
+		/* ===== Legend ===== */
+		.legend-box {
+			width: 14px;
+			height: 14px;
+			border-radius: 4px;
+			display: inline-block;
+		}
+
+		.future-booking {
+			background: #0d6efd;
+		}
+
+		/* ===== Booking Form ===== */
+		.booking-form-card {
+			background: #fafbfc;
+			border: 1px solid #e6e9ef;
+		}
+
+		.booking-form-card .form-control {
+			border-radius: 8px;
+		}
+
+		.booking-form-card label {
+			font-size: 13px;
+		}
+	</style>
+
+</body>
+
+</html>

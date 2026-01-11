@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<body>
+
+	<div th:fragment="content">
+
+		<!-- ================= BREADCRUMB ================= -->
+		<nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb" class="my-3">
+			<ol class="breadcrumb">
+				<li class="breadcrumb-item">
+					<a th:href="@{/dashboard}">Home</a>
+				</li>
+				<li class="breadcrumb-item active">
+					Upcoming Bookings
+				</li>
+			</ol>
+		</nav>
+		<hr>
+
+		<!-- ================= SUCCESS / ERROR TOAST ================= -->
+		<div class="toast-container position-fixed top-0 end-0 p-3" style="z-index:1100">
+
+			<!-- SUCCESS -->
+			<div id="successToast" class="toast text-bg-success border-0" role="alert" th:if="${success}">
+				<div class="d-flex">
+					<div class="toast-body">
+						<i class="bi bi-check-circle me-2"></i>
+						<span th:text="${success}"></span>
+					</div>
+					<button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast">
+					</button>
+				</div>
+			</div>
+
+			<!-- ERROR -->
+			<div id="errorToast" class="toast text-bg-danger border-0" role="alert" th:if="${error}">
+				<div class="d-flex">
+					<div class="toast-body">
+						<i class="bi bi-exclamation-triangle me-2"></i>
+						<span th:text="${error}"></span>
+					</div>
+					<button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast">
+					</button>
+				</div>
+			</div>
+
+		</div>
+
+		<!-- ================= TABLE ================= -->
+		<div class="card shadow-sm border-0">
+
+			<div class="table-responsive">
+				<table class="table booking-table align-middle mb-0">
+
+					<thead>
+						<tr>
+							<th>S.No.</th>
+							<th>Booked By</th>
+							<th>Resource</th>
+							<th>Date & Time</th>
+							<th>Purpose</th>
+							<th class="text-center">Action</th>
+						</tr>
+					</thead>
+
+					<tbody>
+						<tr th:each="b, stat : ${bookings}">
+
+							<!-- S.No -->
+							<td class="text-muted fw-semibold" th:text="${stat.count}"></td>
+
+							<!-- Booked By -->
+							<td>
+								<div class="fw-semibold" th:text="${b.user.fullName}"></div>
+							</td>
+
+							<!-- Resource -->
+							<td>
+								<div class="fw-semibold" th:text="${b.resource.resourceType.name}"></div>
+								<div class="text-muted small">
+									<span th:text="${b.resource.mastLocation.name}"></span>,
+									<span th:text="${b.resource.mastLocation.mastFloor.name}"></span>
+								</div>
+							</td>
+
+							<!-- Date & Time -->
+							<td>
+								<div class="fw-semibold" th:text="${#temporals.format(b.startTime,'dd MMM yyyy')}">
+								</div>
+								<div class="text-muted small">
+									<span th:text="${#temporals.format(b.startTime,'HH:mm')}"></span>
+									–
+									<span th:text="${#temporals.format(b.endTime,'HH:mm')}"></span>
+								</div>
+							</td>
+
+							<!-- Purpose -->
+							<td th:text="${b.purpose}" class="text-truncate" style="max-width:140px"></td>
+
+							<!-- Action -->
+							<td class="text-center">
+								<form th:action="@{/dashboard/upcoming-bookings/{id}/cancel(id=${b.id})}" method="post"
+									class="d-inline">
+									<button class="btn btn-sm btn-outline-danger px-3"
+										onclick="return confirm('Cancel this booking?')">
+										Cancel
+									</button>
+								</form>
+							</td>
+						</tr>
+
+						<!-- Empty State -->
+						<tr th:if="${#lists.isEmpty(bookings)}">
+							<td colspan="6" class="text-center text-muted py-4">
+								No upcoming bookings found
+							</td>
+						</tr>
+
+					</tbody>
+				</table>
+			</div>
+		</div>
+
+		<!-- ================= TOAST SCRIPT ================= -->
+		<script th:if="${success != null}">
+			document.addEventListener('DOMContentLoaded', function () {
+				const toastEl = document.getElementById('successToast');
+				if (toastEl) {
+					new bootstrap.Toast(toastEl, {
+						delay: 3000,
+						autohide: true
+					}).show();
+				}
+			});
+		</script>
+
+		<script th:if="${error != null}">
+			document.addEventListener('DOMContentLoaded', function () {
+				const toastEl = document.getElementById('errorToast');
+				if (toastEl) {
+					new bootstrap.Toast(toastEl, {
+						delay: 3000,
+						autohide: true
+					}).show();
+				}
+			});
+		</script>
+		<style>
+			.booking-table {
+				border-collapse: separate;
+				border-spacing: 0;
+			}
+
+			.booking-table th {
+				font-size: 0.8rem;
+				text-transform: uppercase;
+				letter-spacing: .05em;
+				color: #6c757d;
+				border-bottom: 2px solid #dee2e6;
+			}
+
+			.booking-table td,
+			.booking-table th {
+				padding: 14px 16px;
+				vertical-align: middle;
+				border-right: 1px solid #f0f0f0;
+			}
+
+			.booking-table td:last-child,
+			.booking-table th:last-child {
+				border-right: none;
+			}
+
+			.booking-table tbody tr {
+				transition: background-color 0.2s ease;
+			}
+
+			.booking-table tbody tr:hover {
+				background-color: #f9fafb;
+			}
+		</style>
+
+</body>
+
+</html>

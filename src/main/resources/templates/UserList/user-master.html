@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<div th:fragment="content">
+
+	<!-- ================= BREADCRUMB ================= -->
+	<nav style="--bs-breadcrumb-divider: '>';" class="my-3">
+		<ol class="breadcrumb">
+			<li class="breadcrumb-item"><a th:href="@{/dashboard}">Home</a></li>
+			<li class="breadcrumb-item active">Users</li>
+		</ol>
+	</nav>
+
+	<hr>
+
+	<!-- ================= SUCCESS TOAST ================= -->
+	<div class="toast-container position-fixed top-0 end-0 p-3" style="z-index:1100">
+		<div id="successToast" class="toast text-bg-success border-0">
+			<div class="d-flex">
+				<div class="toast-body">
+					<i class="bi bi-check-circle me-2"></i>
+					<span th:text="${successMessage}"></span>
+				</div>
+				<button class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+			</div>
+		</div>
+	</div>
+
+	<!-- ================= ERROR TOAST ================= -->
+	<div class="toast-container position-fixed top-0 end-0 p-3" style="z-index:1100">
+		<div id="errorToast" class="toast text-bg-danger border-0">
+			<div class="d-flex">
+				<div class="toast-body">
+					<i class="bi bi-exclamation-triangle me-2"></i>
+					<span th:text="${errorMessage}"></span>
+				</div>
+				<button class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+			</div>
+		</div>
+	</div>
+
+	<!-- ================= FORM ================= -->
+	<div class="card shadow-sm mb-4">
+		<div class="card-header fw-semibold text-center" th:text="${editMode} ? 'Edit User' : 'Add User'">
+		</div>
+
+		<div class="card-body">
+			<form th:action="@{/dashboard/user-list/save}" th:object="${userDto}" method="post">
+
+				<input type="hidden" th:field="*{id}" />
+
+				<div class="row">
+
+					<!-- FULL NAME -->
+					<div class="col-md-4 mb-3">
+						<label class="form-label">Full Name <font color='#FF0000'>*</font></label>
+						<input class="form-control" th:field="*{fullName}"
+							th:classappend="${#fields.hasErrors('fullName')} ? 'is-invalid'">
+						<div class="invalid-feedback d-block" style="min-height:22px">
+							<span th:errors="*{fullName}"></span>
+						</div>
+
+					</div>
+
+					<!-- EMAIL -->
+					<div class="col-md-4 mb-3">
+						<label class="form-label">Email <font color='#FF0000'>*</font></label>
+						<input class="form-control" th:field="*{email}"
+							th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'">
+						<div class="invalid-feedback d-block" style="min-height:22px">
+							<span th:errors="*{email}"></span>
+						</div>
+					</div>
+
+					<!-- MOBILE -->
+					<div class="col-md-4 mb-3">
+						<label class="form-label">Mobile <font color='#FF0000'>*</font></label>
+						<input class="form-control" th:field="*{mobileNumber}"
+							th:classappend="${#fields.hasErrors('mobileNumber')} ? 'is-invalid'">
+						<div class="invalid-feedback d-block" style="min-height:22px">
+							<span th:errors="*{mobileNumber}"></span>
+						</div>
+					</div>
+
+					<!-- POSITION -->
+					<div class="col-md-4 mb-3">
+						<label class="form-label">Position <font color='#FF0000'>*</font></label>
+						<input class="form-control" th:field="*{position}"
+							th:classappend="${#fields.hasErrors('position')} ? 'is-invalid'">
+						<div class="invalid-feedback d-block" style="min-height:22px">
+							<span th:errors="*{position}"></span>
+						</div>
+					</div>
+
+					<!-- ROLE -->
+					<div class="col-md-4 mb-3">
+						<label class="form-label">Role <font color='#FF0000'>*</font></label>
+						<select class="form-select" th:field="*{role}"
+							th:classappend="${#fields.hasErrors('role')} ? 'is-invalid'">
+							<option value="">-- Select --</option>
+							<option th:each="r : ${T(com.rams.enums.Role).values()}" th:value="${r}" th:text="${r}">
+							</option>
+						</select>
+						<div class="invalid-feedback d-block" style="min-height:22px">
+							<span th:errors="*{role}"></span>
+						</div>
+					</div>
+
+					<!-- PASSWORD (ONLY CREATE) -->
+					<div class="col-md-4 mb-3" th:if="${!editMode}">
+						<label class="form-label">Password <font color='#FF0000'>*</font></label>
+						<input type="password" class="form-control" th:field="*{password}"
+							th:classappend="${#fields.hasErrors('password')} ? 'is-invalid'">
+						<div class="invalid-feedback d-block" style="min-height:22px">
+							<span th:errors="*{password}"></span>
+						</div>
+					</div>
+
+				</div>
+
+				<div class="text-end">
+					<a th:href="@{/dashboard/user-list}" class="btn btn-outline-secondary btn-sm">
+						Reset
+					</a>
+					<button class="btn btn-primary btn-sm" th:text="${editMode} ? 'Update' : 'Save'">
+					</button>
+				</div>
+
+			</form>
+		</div>
+	</div>
+
+	<!-- ================= TABLE ================= -->
+	<div class="card shadow-sm">
+		<div class="table-responsive">
+			<table class="table table-striped table-hover mb-0">
+				<thead class="table-light">
+					<tr>
+						<th>S.No.</th>
+						<th>Name</th>
+						<th>Email</th>
+						<th>Mobile</th>
+						<th>Position</th>
+						<th>Role</th>
+						<th style="width:160px;">Actions</th>
+					</tr>
+				</thead>
+
+				<tbody>
+					<tr th:each="u, stat : ${usersPage.content}">
+						<td th:text="${stat.index + 1 + (usersPage.number * usersPage.size)}"></td>
+						<td th:text="${u.fullName}"></td>
+						<td th:text="${u.email}"></td>
+						<td th:text="${u.mobileNumber}"></td>
+						<td th:text="${u.position}"></td>
+						<td th:text="${u.role}"></td>
+						<td>
+							<a th:href="@{/dashboard/user-list(editId=${u.id})}" class="btn btn-sm btn-info text-white">
+								Edit
+							</a>
+							<a th:href="@{/dashboard/user-list/delete(id=${u.id})}" class="btn btn-sm btn-danger"
+								onclick="return confirm('Delete this user?')">
+								Delete
+							</a>
+						</td>
+					</tr>
+
+					<tr th:if="${usersPage.content.empty}">
+						<td colspan="7" class="text-center text-muted">
+							No users found
+						</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+
+		<!-- ================= PAGINATION ================= -->
+		<div class="card-footer d-flex justify-content-between align-items-center">
+			<small th:text="'Showing '
+                + (${usersPage.number} * ${usersPage.size} + 1)
+                + ' - '
+                + (${usersPage.number} * ${usersPage.size}
+                + ${usersPage.numberOfElements})
+                + ' of ' + ${usersPage.totalElements}">
+			</small>
+
+			<ul class="pagination mb-0">
+				<li class="page-item" th:classappend="${usersPage.first} ? 'disabled'">
+					<a class="page-link"
+						th:href="@{/dashboard/user-list(page=${usersPage.number - 1}, size=${usersPage.size})}">
+						‹
+					</a>
+				</li>
+
+				<li class="page-item" th:each="p : ${#numbers.sequence(0, usersPage.totalPages - 1)}"
+					th:classappend="${p == usersPage.number} ? 'active'">
+					<a class="page-link" th:href="@{/dashboard/user-list(page=${p}, size=${usersPage.size})}"
+						th:text="${p + 1}">
+					</a>
+				</li>
+
+				<li class="page-item" th:classappend="${usersPage.last} ? 'disabled'">
+					<a class="page-link"
+						th:href="@{/dashboard/user-list(page=${usersPage.number + 1}, size=${usersPage.size})}">
+						›
+					</a>
+				</li>
+			</ul>
+		</div>
+	</div>
+
+</div>
+
+<!-- ================= TOAST SCRIPT ================= -->
+<script th:if="${successMessage}">
+	document.addEventListener('DOMContentLoaded', () => {
+		new bootstrap.Toast(document.getElementById('successToast'), {
+			delay: 2000,
+			autohide: true
+		}).show();
+	});
+</script>
+
+<script th:if="${errorMessage}">
+	document.addEventListener('DOMContentLoaded', () => {
+		new bootstrap.Toast(document.getElementById('errorToast'), {
+			delay: 3000,
+			autohide: true
+		}).show();
+	});
+</script>
+
+</html>

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<body>
+	<div th:fragment="content">
+
+		<!-- ================= BREADCRUMB ================= -->
+		<nav style="--bs-breadcrumb-divider:'>'" class="my-3">
+			<ol class="breadcrumb">
+				<li class="breadcrumb-item">
+					<a th:href="@{/dashboard}">Home</a>
+				</li>
+				<li class="breadcrumb-item active">
+					Pending Booking Requests
+				</li>
+			</ol>
+		</nav>
+		<hr>
+
+		<!-- SUCCESS TOAST -->
+		<div class="toast-container position-fixed top-0 end-0 p-3" style="z-index:1100">
+			<div id="successToast" class="toast text-bg-success border-0" role="alert" aria-live="assertive"
+				aria-atomic="true">
+
+				<div class="d-flex">
+					<div class="toast-body">
+						<i class="bi bi-check-circle me-2"></i>
+						<span th:text="${success}"></span>
+					</div>
+
+					<button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast">
+					</button>
+				</div>
+			</div>
+		</div>
+
+
+		<!-- ================= TABLE ================= -->
+		<div class="card shadow-sm border-0">
+
+			<div class="table-responsive">
+				<table class="table booking-table align-middle mb-0">
+
+					<thead>
+						<tr>
+							<th>S.No.</th>
+							<th>User</th>
+							<th>Resource</th>
+							<th>Date & Time</th>
+							<th>Purpose</th>
+							<th>Requested At</th>
+							<th class="text-center">Action</th>
+						</tr>
+					</thead>
+
+					<tbody>
+						<tr th:each="b, stat : ${bookings}">
+							<!-- S.No -->
+							<td class="text-muted fw-semibold" th:text="${stat.count}"></td>
+
+							<!-- User -->
+							<td>
+								<div class="fw-semibold" th:text="${b.user.fullName}"></div>
+							</td>
+
+							<!-- Resource -->
+							<td>
+								<div class="fw-semibold" th:text="${b.resource.resourceType.name}"></div>
+								<div class="text-muted small">
+									<span th:text="${b.resource.mastLocation.name}"></span>,
+									<span th:text="${b.resource.mastLocation.mastFloor.name}"></span>
+								</div>
+							</td>
+
+							<!-- Date & Time -->
+							<td>
+								<div class="fw-semibold" th:text="${#temporals.format(b.startTime,'dd MMM yyyy')}">
+								</div>
+								<div class="text-muted small">
+									<span th:text="${#temporals.format(b.startTime,'HH:mm')}"></span>
+									–
+									<span th:text="${#temporals.format(b.endTime,'HH:mm')}"></span>
+								</div>
+							</td>
+
+							<!-- Purpose -->
+							<td th:text="${b.purpose}" class="text-truncate" style="max-width:120px"></td>
+
+							<!-- Requested At -->
+							<td>
+								<div class="fw-semibold" th:text="${#temporals.format(b.createdAt,'dd MMM yyyy')}">
+								</div>
+								<div class="text-muted small" th:text="${#temporals.format(b.createdAt,'HH:mm')}"></div>
+							</td>
+
+							<!-- Action -->
+							<td class="text-center">
+								<form th:action="@{/dashboard/pending-request/{id}/approve(id=${b.id})}" method="post"
+									class="d-inline">
+									<button class="btn btn-sm btn-outline-success px-3">
+										Approve
+									</button>
+								</form>
+
+								<form th:action="@{/dashboard/pending-request/{id}/reject(id=${b.id})}" method="post"
+									class="d-inline ms-2">
+									<button class="btn btn-sm btn-outline-danger px-3">
+										Reject
+									</button>
+								</form>
+							</td>
+						</tr>
+
+						<!-- Empty State -->
+						<tr th:if="${#lists.isEmpty(bookings)}">
+							<td colspan="7" class="text-center text-muted py-4">
+								No pending booking requests
+							</td>
+						</tr>
+					</tbody>
+
+				</table>
+			</div>
+		</div>
+	</div>
+</body>
+<script th:if="${success}">
+	document.addEventListener('DOMContentLoaded', () => {
+		new bootstrap.Toast(
+			document.getElementById('successToast'),
+			{delay: 2000, autohide: true}
+		).show();
+	});
+</script>
+<style>
+	.booking-table {
+		border-collapse: separate;
+		border-spacing: 0;
+	}
+
+	.booking-table th {
+		font-size: 0.8rem;
+		text-transform: uppercase;
+		letter-spacing: .05em;
+		color: #6c757d;
+		border-bottom: 2px solid #dee2e6;
+	}
+
+	.booking-table td,
+	.booking-table th {
+		padding: 14px 16px;
+		vertical-align: middle;
+		border-right: 1px solid #f0f0f0;
+	}
+
+	.booking-table td:last-child,
+	.booking-table th:last-child {
+		border-right: none;
+	}
+
+	.booking-table tbody tr {
+		transition: background-color 0.2s ease;
+	}
+
+	.booking-table tbody tr:hover {
+		background-color: #f9fafb;
+	}
+</style>
+
+</html>

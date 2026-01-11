@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<body>
+	<div th:fragment="content">
+		<nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb" class="my-3">
+			<ol class="breadcrumb">
+				<li class="breadcrumb-item"><a th:href="@{/dashboard}">Home</a></li>
+				<li class="breadcrumb-item active" aria-current="page">Masters</li>
+			</ol>
+		</nav>
+		<hr>
+		<div class=" mt-5">
+			<!-- DASHBOARD CARDS -->
+			<div class="row g-4">
+
+				<!-- FLOOR -->
+				<div class="col-md-3">
+					<a th:href="@{/dashboard/masters/floors}" class="text-decoration-none">
+
+						<div class="dashboard-card bg-floor clickable-card">
+							<div class="icon-box">
+								<i class="bi bi-layers"></i>
+							</div>
+							<h5>Floors</h5>
+						</div>
+
+					</a>
+				</div>
+
+				<!-- LOCATION -->
+				<div class="col-md-3">
+					<a th:href="@{/dashboard/masters/locations}" class="text-decoration-none">
+						<div class="dashboard-card bg-location">
+							<div class="icon-box">
+								<i class="bi bi-geo-alt"></i>
+							</div>
+							<h5>Locations</h5>
+						</div>
+
+					</a>
+				</div>
+
+				<!-- RESOURCE TYPE -->
+				<div class="col-md-3">
+					<a th:href="@{/dashboard/masters/resource-types}" class="text-decoration-none">
+						<div class="dashboard-card bg-type">
+							<div class="icon-box">
+								<i class="bi bi-box-seam"></i>
+							</div>
+							<h5>Resource Types</h5>
+						</div>
+					</a>
+				</div>
+
+				<!-- RESOURCES -->
+				<div class="col-md-3">
+					<a th:href="@{/dashboard/masters/resources}" class="text-decoration-none">
+						<div class="dashboard-card bg-resource">
+							<div class="icon-box">
+								<i class="bi bi-collection"></i>
+							</div>
+							<h5>Resources</h5>
+						</div>
+					</a>
+				</div>
+
+			</div>
+		</div>
+
+		<link th:href="@{/css/Masters/dashboard.css}" rel="stylesheet" />
+	</div>
+</body>
+
+</html>
